@@ -1,0 +1,357 @@
+<!doctype html><html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ali Hassan • PhD Gantt 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0f5;color:#142e48;font:16px Arial}main{max-width:1600px;margin:auto}nav{display:flex;align-items:center;gap:10px;padding:12px;flex-wrap:wrap}strong{margin-right:auto}button,select,input{font:inherit;border:1px solid #b6c7d4;border-radius:6px;padding:8px;background:white;color:inherit}button{cursor:pointer}button:hover{background:#d9ecf6}.primary{background:#134a74;color:white}.primary:hover{background:#146394}svg{display:block;width:100%;touch-action:pan-y}svg{touch-action:none}#peak{color:#107969;font-weight:bold}#frame{overflow:auto}p{margin:10px 15px;line-height:1.45}dialog{border:none;border-radius:12px;padding:24px;width:min(560px,96vw);color:inherit}dialog::backdrop{background:#13293f80}label{display:block;margin:10px 0}input[type=checkbox]{accent-color:#097966;margin-right:10px}h2{margin-top:0}footer{flex-wrap:wrap;display:flex;gap:8px;margin-top:18px}#msg{color:#985006} @media(max-width:850px){svg{min-width:940px}}@media print{nav,p,dialog{display:none}svg{min-width:0}body{background:white}@page{size:landscape;margin:0}}
+</style>
+</head><body class=""><main><nav><div id="views"><button data-mode="annual" class="">Yearly Gantt</button><button data-mode="weekly" class="primary">Weekly Research Plan</button><button data-mode="daily" class="">Daily To-dos</button></div><span id="peak">Peak 5 / 5</span><button id="add">+ Add workstream</button><button id="inbox" class="">Unscheduled (0)</button><button id="undo">Undo</button><button class="primary" id="copyPlan">Copy summary</button><button id="save">Files &amp; backup</button><select id="slideExport" aria-label="Export slide"><option value="">Export slide…</option><option value="png">PNG image</option><option value="svgfile">SVG vector</option></select><button hidden="" id="svgfile">Export SVG</button><button class="primary" hidden="" id="png">Export slide PNG</button></nav><style>#period{display:none}.annual #period{display:flex}#status,#period{font:14px system-ui;color:#254d69;padding:8px 14px;background:#eff6fa}#period select{max-width:225px}#period input,#log input,#files input{width:auto}#files button{margin:4px}#files{max-height:88vh;overflow:auto}#job{max-height:92vh;overflow:auto}#log{font-size:13px}#log input[type=number]{width:75px}#grid tfoot td{position:sticky;bottom:0;background:#173650;color:white}#grid .line{content-visibility:auto}#status{font-size:12px}#totals{color:#106656}</style>
+<div id="status"></div><style>
+body:not(.daily) #daily,.daily #week,body:not(.annual) #slideExport{display:none}
+#views{display:flex;gap:4px;flex-wrap:wrap;margin-right:auto}#views button,nav button,nav select{font-size:14px}
+#daily{background:white;padding:16px 20px;font-size:14px}#daily h2{margin:0}#daily table{border-spacing:0;width:100%;min-width:660px}
+#daily td{vertical-align:top;padding:12px 8px}#daily summary{font-weight:bold;cursor:pointer}#daily small{display:block;color:#537085;margin:5px 0}
+#daily .star,#daily .time{border:none;background:none;padding:0 4px;color:#17608c;font-weight:bold}
+#daily .star{font-size:20px;line-height:16px;color:#a26312}#daily .chosen{background:#fff6da}#dsummary{background:#e8f4f2;color:#125b54;padding:12px;font-weight:bold}
+#daily input,#qform input,#qform select{width:auto}#qform label{display:grid;gap:4px;margin:12px 0}#qform input,#qform select{width:100%}#daily details p{white-space:pre-wrap;overflow-wrap:anywhere}#drows td:nth-child(2){width:46%;overflow-wrap:anywhere}
+</style>
+<section id="daily"><div class="tools"><button id="prevD" aria-label="Previous day">‹</button><input id="selectedDay" type="date" aria-label="Selected date"><button id="nextD" aria-label="Next day">›</button><button id="nowD">Today</button><h2 id="dtitle">Monday 21 December</h2><label style="margin-left:auto"><input id="hideD" type="checkbox"> Hide completed</label><button class="primary" id="quickD">+ Quick add task</button></div>
+<div id="dsummary"></div><div style="overflow:auto"><table><thead><tr><th>Done</th><th>Task</th><th>Workstream</th><th>Planned</th><th>Actual</th></tr></thead><tbody id="drows"></tbody></table></div>
+<p style="color:#506a80">Star one focus per day. Expand a task to edit or move it. Remaining hours count the day's estimates for open tasks. Logged time stays on the day worked.</p></section>
+<dialog id="qdialog"><form id="qform"><h2 id="qheading">Quick add task</h2><div id="qparent"></div>
+<label>Task name<input id="qname" required="" autofocus=""></label><label>Workstream<select id="qstream" required=""></select></label><label>Scheduled date<input type="date" required="" id="qdate" min="2026-12-18" max="2027-12-31"></label><label>Estimated hours (optional)<input type="number" step="any" min="0" id="qh"></label><p id="qnote"></p>
+<footer><button type="button" onclick="$('qdialog').close()">Cancel</button><button class="primary">Add task</button></footer></form></dialog>
+
+<dialog id="files"><button style="float:right" onclick="$('files').close()">Close</button><h2>Files &amp; backup</h2>
+<p>Browser saves depend on the browser and file location. Keep a separate copy before moving this file.</p>
+<label>Filename <input id="fname" value="PhD_2027"></label><button id="native">Save As…</button><button id="download">Download a copy</button>
+<hr><button id="backup">Export JSON</button><button onclick="$('restore').click()">Restore JSON</button><input hidden="" type="file" id="restore" accept=".json"><button id="recover">Recover before import</button>
+<p id="info"></p><hr><b>CSV records</b><label>Workstreams (Ctrl for multiple, none for all)<select multiple="" id="groups"></select></label>
+<label>Schedule overlaps (optional) <input type="date" id="lo"> to <input type="date" id="hi"></label><label><input id="finished" type="checkbox"> Completed only</label><button id="csv">Export CSV</button><p>CSV hours cover whole tasks. Dates filter scheduled tasks.</p><hr><label>Minutes per Pomodoro <input type="number" id="minutes" min="1" max="180" value="25"></label></dialog>
+<style>
+#week{padding:10px 18px;background:white}#week h2{margin:5px 0}#week p{font-size:14px;margin:6px 0;color:#435c74}.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0}#grid{max-height:62vh;overflow:auto;border:1px solid #dfe6ed}#grid table{border-collapse:separate;border-spacing:0;width:100%;min-width:990px;font-size:14px;table-layout:fixed}td,th{padding:9px;text-align:left;border-bottom:1px solid #dce5eb}th{position:sticky;top:0;background:#173650;color:white;z-index:2}th small{display:block;color:#a6e5de;margin-top:5px}.grp{background:#e5eff6;color:#184c73;font-weight:bold}.line:hover{background:#f0f9fc}.line td{cursor:pointer}.line small{display:block;margin:4px 0;color:#486278}.cell{border-left:1px solid #e0e7ef;padding:0}.bar{height:20px;border-radius:4px}.grp button{padding:3px 8px;font-size:13px;float:right}.done{text-decoration:line-through;color:#62826d}#week input{width:auto}#job input[type=text],#job textarea{width:100%;font:inherit;padding:8px}#job textarea{height:80px}#week [disabled]{opacity:.5}#limit{width:65px!important}#bad,#alert{color:#a44920}#week select{max-width:280px}body:not(.annual) #frame,body:not(.annual) main>p,body:not(.annual) #svgfile,body:not(.annual) #png,body:not(.annual) #add,.annual #week{display:none}
+</style>
+<section id="week"><h2>Weekly research plan</h2><p id="stat">5 of 130 tasks complete. Peak planned effort 25.75h per week. February covers initial chapters. Aim for a full working draft in April.  ·  12h logged during displayed weeks (including moved tasks)</p>
+<div class="tools"><button id="back" disabled="">‹</button><select id="when"></select><button id="next">›</button><select id="focus"><option value="6">Six weeks</option><option value="1">One week</option><option value="0" disabled="">Entire workstream</option></select><select id="which"></select><label><input id="pending" type="checkbox">Open only</label><label>Focus hours/week <input type="number" min="1" max="80" id="limit" value="30"></label><button id="newJob">+ Task</button></div>
+<div id="alert"></div><div id="grid"></div>
+<p>Choose a month to see six weeks from its first week. Filter by workstream or switch to one week. Click a task to change dates, hours or completion criteria. Tick the box when finished.</p>
+<p>Header hours reflect filtered tasks. Capacity warnings cover all workstreams. Planned hours are spread across weekdays except 25 Dec 2026 and 1 Jan 2027, or the first day for weekend-only tasks. Actuals follow log dates.</p>
+<p>Use Files &amp; backup for portable copies and recovery.</p></section>
+<dialog id="job"><h2 id="jobhead">Edit task</h2><label>Workstream <select id="parent"></select></label><p id="range">18 Dec 26 – 15 Jan</p><label>Task<input id="task" type="text"></label><label>Finished when<textarea id="outcome"></textarea></label><label><input id="later" type="checkbox"> Leave unscheduled</label><label id="dates">Start <input id="jd" type="date" min="2026-12-18" max="2027-01-15"> Finish <input id="jf" type="date" min="2026-12-18" max="2027-01-15"></label><label>Focus hours <input id="eff" type="number" min="0" step="any"></label><label><input type="checkbox" id="complete">Completed</label><details id="log"><summary id="logtitle">Actual effort · no hours logged</summary><div id="entries"></div><input id="day" type="date"><input id="qty" type="number" min="0" step="any" placeholder="Time"><select id="unit"><option>Hours</option><option>Pomodoros</option></select><button id="record">Add entry</button></details><div id="bad"></div><footer><button id="drop">Remove</button><button id="no">Cancel</button><button class="primary" id="yes">Apply</button></footer></dialog>
+
+<div id="frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="Arial, sans-serif" id="chart"></svg></div>
+<p>Click a bar for subtasks or the name to edit a workstream. Drag a bar to shift its dated tasks. The fraction shows completed tasks. Use Files &amp; backup before closing.</p><p id="msg"></p>
+<dialog id="edit"><h2 id="heading">Edit workstream</h2><label>Workstream name <input id="titleInput" maxlength="70" style="width:100%"></label><label>Start <input type="date" id="start" min="2026-12-18" max="2027-12-31"> Finish <input type="date" id="end" min="2026-12-18" max="2027-12-31"></label><div id="duration">12 calendar days</div><p>Changing the start shifts scheduled tasks by the same number of days.</p><label>Row position <select id="pos"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><div id="error" style="color:#a73520" role="alert"></div><footer><button id="deleteRow">Delete workstream</button><button id="cancel">Cancel</button><button id="close" class="primary">Apply</button></footer></dialog><dialog id="share" style="width:min(760px,96vw)"><h2>2027 plan in plain text</h2><label><input id="detail" type="checkbox">Include checklist items and progress</label><textarea id="plain" readonly="" style="width:100%;height:44vh;font:15px/1.5 Arial"></textarea><p id="feedback" role="status">Copied. Paste into your chat with Ctrl+V.</p><footer><button id="again" class="primary">Copy text</button><button id="txt">Download TXT</button><button id="exit">Close</button></footer></dialog>
+<style>
+#inbox{background:#f1faf9;color:#12695c;border-color:#86c5b7}#inbox.hot{background:#ffefd6;color:#854607;border-color:#daaf69}
+#list{width:min(820px,96vw);max-height:92vh}#items{max-height:47vh;overflow:auto;margin:12px 0}
+#items article{display:flex;align-items:center;gap:6px;border-bottom:1px solid #dfe7ed;padding:9px 0}
+#items .text{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+#items small{display:block;color:#546879;line-height:1.55}
+#items button{font-size:14px}#items [type=checkbox]{width:18px;height:18px;flex-shrink:0}
+.danger,#deleteRow,#drop{color:#9e3529}#quick{display:flex;gap:8px}#capture{flex:1;min-width:0}
+#list footer{justify-content:flex-end}#details{margin:0 0 16px;color:#516679}#list progress{width:100%;accent-color:#147363}
+#list h2{margin-bottom:8px}#list [hidden]{display:none}
+</style>
+<dialog id="list"><h2 id="listTitle"></h2><div id="details"></div><progress id="progress" max="5" value="0"></progress>
+<div class="tools"><button id="config">Edit workstream</button><button id="removeGroup" class="danger">Delete workstream</button><button id="createJob">+ Add task</button></div>
+<form id="quick"><input id="capture" placeholder="New task without dates" required="" maxlength="250"><button>Add to inbox</button></form>
+<div id="items"></div><footer><button id="finish" class="primary">Done</button></footer></dialog></main>
+<script type="application/json" id="data" data-version="2">{"schema":2,"rows":[["Book chapter",-14,87,0,"",{},null,[[18,19,3,"Map key references","One source list linked to section headings",false,{"id":"2e3ebf81-63a9-4c9e-9e32-f2dcfcb0cdff","logs":[],"done":null}],[20,24,4,"Outline the scoring chapter","One argument and example per section",false,{"id":"4a1e8a24-2ed6-43d3-a399-ffe48186b422","logs":[],"done":null}],[25,31,4,"Draft the introduction","Opening section and definitions ready",false,{"id":"ccea80fe-73ca-4851-b5eb-919d9cb565f1","logs":[],"done":null}],[32,38,7,"Draft scoring methods","First methods section with references",false,{"id":"99b041cb-4bac-40f7-afb6-e24a551bbc76","logs":[],"done":null}],[39,45,6,"Write worked examples","Examples and figure captions ready",false,{"id":"81c6ec12-471d-49e7-9e50-7386d643cddf","logs":[],"done":null}],[46,52,4,"Complete remaining sections","All assigned text in the shared draft",false,{"id":"98dcd716-81fb-4e9d-bb53-0c75014745b7","logs":[],"done":null}],[53,59,3,"Send draft to co-authors","Request comments by 12 March",false,{"id":"21b4e0f6-b815-4387-9ae5-630b9aa4b14f","logs":[],"done":null}],[67,73,3,"Check citations and figures","Resolve missing sources and permissions",false,{"id":"e584b0c7-37b2-4cad-a9e5-e3b58c01280c","logs":[],"done":null}],[74,80,4,"Incorporate feedback","Resolve co-author comments",false,{"id":"90f5ab95-c5cb-40b0-b66e-a958d5be94be","logs":[],"done":null}],[81,84,3,"Submit book chapter","Save confirmation or record outstanding approval",false,{"id":"f8b011cc-8d77-4f33-bf53-d8f92beba98b","logs":[],"done":null}],[88,88,1,"Check delivery","Confirm receipt and log follow-up",false,{"id":"aa352f0a-15b8-4d54-b14e-e8ce7b80e908","logs":[],"done":null}],[0,6,2,"Agree chapter scope","Confirm assigned sections, authors and Feb deadline. \n\nThe basic outline is already there, we plan to work on the introduction and the omics data for now and I have also picked two topics that are more relavent for me and then I will be working on the Introduction for now and I will also create a figure for intro.",true,{"id":"865bf2a9-3b5b-4d42-b12d-180fc25cc00b","logs":[["2026-12-18",2]],"done":"2026-12-21","unestimated":false,"focusDays":["2026-12-18"]}]],"62538c61-a331-477b-9c01-9c622d82bdea"],["CALIGO bench and preprint",-14,119,0,"",{},null,[[10,17,5,"Run HG002 baseline","Save candidate counts by class and tier",false,{"id":"9df73d63-4d71-4b1f-8192-d59f2fccb3a9","logs":[],"done":null}],[18,24,6,"Curate spike-ins","Traceable positive and benign control list",false,{"id":"c5c2eb72-661c-450b-8f61-ea4c024d7afe","logs":[],"done":null}],[25,31,4,"Check spike-in integrity","Confirm expected alleles and SV coordinates",false,{"id":"0f26a1f7-2a81-44ef-a260-63f39e0e8943","logs":[],"done":null}],[32,38,7,"Run paired ClinVar comparisons","Matched enabled and masked outputs",false,{"id":"fde07608-ec1a-4baf-ae45-a9bd87832530","logs":[],"done":null}],[39,45,6,"Audit missed variants","Record lost variants and filtering reasons",false,{"id":"2bdb5080-3df3-4b0c-ac04-4c8a52d7e00c","logs":[],"done":null}],[46,52,4,"Select additional backgrounds","Check data access and comparability",false,{"id":"1fecbacd-8ee6-4e10-9e94-05b53e924089","logs":[],"done":null}],[53,59,5,"Repeat on available backgrounds","Save per-background metrics and exclusions",false,{"id":"fc65d42b-610e-4898-a6de-1f71900c0d49","logs":[],"done":null}],[60,66,5,"Summarise performance","Report retention, control ranks and candidate counts",false,{"id":"b73c4943-1773-4e22-bdd2-81c4e775c965","logs":[],"done":null}],[67,73,4,"Profile resources","Record peak memory, runtime and versions",false,{"id":"0d32ad63-d398-4b7f-88bd-8d55f80ad6f9","logs":[],"done":null}],[74,80,4,"Prepare benchmark figures","Figures with denominators and captions",false,{"id":"6c8854e3-e708-4847-8809-ca989fdc08e9","logs":[],"done":null}],[81,84,5,"Draft results","Link each claim to a figure or table",false,{"id":"55d56225-9d22-4279-a931-bebee43f504f","logs":[],"done":null}],[89,94,4,"Assemble manuscript","Circulate complete version to co-authors",false,{"id":"6e2b6e66-266a-4492-9099-b6aa54e2aebd","logs":[],"done":null}],[95,101,3,"Check reproducibility","Verify example commands and data availability",false,{"id":"bc93de4d-564c-4e32-b702-9ad516e384ea","logs":[],"done":null}],[102,108,4,"Resolve co-author feedback","Record decisions and open issues",false,{"id":"f2cb53a6-557d-41d0-ab0c-41a493ee54eb","logs":[],"done":null}],[109,115,4,"Prepare preprint","Obtain approval and confirm journal plan",false,{"id":"203e0f01-505f-410d-96d8-866d7d596c08","logs":[],"done":null}],[116,122,2,"Release preprint if approved","Record link or approval blocker and next action",false,{"id":"d01d9ca4-d555-4952-8954-75827cbf6fd2","logs":[],"done":null}],[0,6,4,"Finish Testing on H002","we have first plots numbers for running on the spiked in vcf files.",true,{"id":"9f84fb0f-c688-40cf-87e2-ab2ca0a5412f","logs":[["2026-12-18",2],["2026-12-21",2]],"done":"2026-12-21","unestimated":false}]],"262d9729-b0f2-4fb5-8209-2cb14758d7fa"],["GLnexus optimization",-14,30,0,"",{},null,[[25,27,4,"Investigate discrepancies","Summarise representative errors and costs",false,{"id":"99759df7-6385-459a-8002-d6b6d4e66feb","logs":[],"done":null}],[28,31,3,"Write scaling decision","Document adoption criteria and remaining issues",false,{"id":"a8892f83-6544-47ce-9c2b-7fc0968c2b26","logs":[],"done":null}],[13,17,5.5,"Check runs and retry failures","Inventory complete outputs and resource logs",false,{"id":"89575736-8e9b-4429-a01d-ce7fd01c045c","logs":[],"done":null}],[4,6,2,"Decide Optimal Chr/Task Size","When we know which chromosomes we need to run seprately and which chromosomes we need to combine, so that the tasks are completed all together rather then one task waiting for longer chromosomes.",false,{"id":"10df00b2-eed3-4678-ab3f-2629ce51af17","logs":[],"done":null,"unestimated":false}],[12,13,5,"Submit all chromosomes","Record job IDs for the 129-sample cohort",false,{"id":"1f4dfea4-9e29-43d6-8d07-04a2cd32c27d","logs":[],"done":null,"unestimated":false}],[11,12,4,"Quantify concordance","Report matched variants and genotype differences",false,{"id":"c85d2951-cb09-42a9-b268-a13643a37b6a","logs":[],"done":null,"unestimated":false}],[10,10,2,"Verify One Chr Results & Quantify concordance","- When one chromosome gvcf varients are same as the big gvcf file with all chromosomes in the 129 cohort.\n- Report matched variants and genotype differences",false,{"id":"ce35032b-75d3-4b08-895c-b3cb24bee04c","logs":[],"done":null,"unestimated":false}],[3,4,1.5,"Document the original GLnexus memory allocation","Done. Record 900 GiB requested; measured peak RAM unavailable.",true,{"id":"5932c4a8-5c13-4ca0-958e-063739a5297f","logs":[["2026-12-21",2]],"done":"2026-12-21","unestimated":false}],[4,5,4,"Pilot one chromosome","Verify input indexing, sample order and output",false,{"id":"d156f563-0b6a-4bf5-b45d-2edee54ec63b","logs":[],"done":null,"unestimated":false}]],"7b97d4eb-a58e-460e-b915-bbd23c1c826c"],["HPO integration in CALIGO",-14,14,0,"",{},null,[[0,3,4,"Test LIRICAL with HPO and VCF","Configure LIRICAL, prepare patient HPO mapping, run selected samples and evaluate candidate gene overlap and supporting variant extraction. Validate HPO IDs, verify each patient’s VCF pairing and confirm reproducible standalone runs in the CALIGO repository against the DSD panel.",false,{"id":"b3d04189-7423-4ced-a5f1-9cb00c643e70","logs":[],"done":null,"unestimated":false}],[4,6,6,"Integrate LIRICAL into CALIGO","Implement Snakemake execution, parse LIRICAL results, match variants and introduce configurable top-five prioritization while preserving existing tiers. Make LIRICAL optional. Match normalized chromosome, position, REF and ALT. Preserve SNV_TIER, SNV_INHERITANCE and all candidates without duplication. Keep standard results for missing HPO or failed runs and flag failures.",false,{"id":"ad809185-d29e-40d8-a153-96d7a2b0bd65","logs":[],"done":null}],[10,11,4,"Integrate HPO evidence into reports","Display phenotype-supported variants at the top of the existing variant table, synchronize IGV selection and handle missing HPO information. Show disease ranks and evidence for up to five eligible matches. Keep unmatched variants and tier sorting available. Align TSV export with review order.",false,{"id":"efede13b-8179-4cb9-a685-4726a50f704c","logs":[],"done":null}],[12,13,4,"Benchmark phenotype-informed prioritization","Compare variant rankings with and without LIRICAL, assess top-five changes, gene panel overlap and retention of important variants. Test different HPO term counts, Tier 1 displacement, known causal variants, reproducibility and fallback behavior. Recommend a strategy.",false,{"id":"8cd90482-7d1b-46c9-865b-635b23823da9","logs":[],"done":null}],[17,17,2,"Finalize documentation and report regeneration","Document configuration, validation results, prioritization strategy and eligibility criteria for regenerating existing reports. Cover installation, phenotype mapping, fallback behavior and limitations. Reserve 5–15 Jan for feedback and contingency with no hours assigned.",false,{"id":"d0c17c70-18a1-402b-a1f9-37ab2c8665df","logs":[],"done":null}]],"1e163092-a137-4a88-84f6-e6a622797618"],["Splicing-based prioritisation",59,133,0,"",{},null,[[0,4,5,"Select predictor combination","Choose published baseline and one additional tool",false,{"id":"78d5630b-2f59-4153-ad74-626d5cc659eb","logs":[],"done":null}],[7,11,6,"Check validation data","Identify labels, contexts and potential training overlap",false,{"id":"5cdbb997-67e0-4240-9103-aa01bd6efb09","logs":[],"done":null}],[14,18,6,"Harmonise variants","Save common coordinates, transcript rules and exclusions",false,{"id":"b29d0657-eecf-4ebe-8927-a55a5a2d4c8f","logs":[],"done":null}],[21,24,5,"Run baseline predictors","Store scores and coverage by splice context",false,{"id":"96b6b3e0-e29b-4094-b29d-3ba3e7b919f7","logs":[],"done":null}],[29,32,5,"Run additional predictor","Document unsupported and missing predictions",false,{"id":"48caec18-555f-4e13-ae2b-cfdb86e50edc","logs":[],"done":null}],[35,39,5,"Compare errors","Quantify agreement and complementary predictions",false,{"id":"65018011-b700-43f4-9105-8055a8540570","logs":[],"done":null}],[42,46,5,"Freeze combination rule","Keep evaluation data separate from tuning",false,{"id":"20781a0c-e60f-4af2-b924-68b4c7dbdc29","logs":[],"done":null}],[49,53,6,"Evaluate incremental value","Compare precision, recall and coverage by context",false,{"id":"ea3c04e0-19ad-4177-bd16-58969ddc5717","logs":[],"done":null}],[56,60,5,"Check independent performance","Report held-out results or data limitations",false,{"id":"64165aa6-44e7-4a7c-b432-501853503b84","logs":[],"done":null}],[63,67,6,"Test use in prioritisation","Record whether evidence changes candidate ranks",false,{"id":"d50724a7-af4a-415d-ada6-09196855a076","logs":[],"done":null}],[70,74,5,"Write splicing results","Save figure, limitations and integration decision",false,{"id":"772ccafd-bbdb-42c5-97bf-2d2890070b5a","logs":[],"done":null}]],"ec67680d-92ad-4e0a-abc6-063be4c1492d"],["ML variant ranking",59,180,0,"",{},null,[[0,4,5,"Define prediction task","Specify patient-level unit, labels and baseline",false,{"id":"155c5073-f1ef-42f3-8e0a-11918d36ad73","logs":[],"done":null}],[7,11,5,"Check data feasibility","Count usable small-variant and SV diagnoses",false,{"id":"0f49865e-9d6d-4478-b4e4-5205655a6b1a","logs":[],"done":null}],[14,18,5,"Agree model scope","Record fallback if labelled SV cases are scarce",false,{"id":"d13ec85d-d068-481e-9b8b-20e2ef56fa2d","logs":[],"done":null}],[21,24,5,"Build family-separated splits","Check duplicate cases and label leakage",false,{"id":"0f11193f-e867-4664-a9d7-ede1b43804b7","logs":[],"done":null}],[29,32,6,"Build feature matrix","Record shared features and missingness by class",false,{"id":"0045254c-0fb7-4606-939e-031abbb840ba","logs":[],"done":null}],[35,39,5,"Establish rule-based baseline","Save per-case causal ranks",false,{"id":"459948f3-2973-4139-bd9d-50a099b395b8","logs":[],"done":null}],[42,46,6,"Fit initial model","Reproducible training script and validation output",false,{"id":"b32d0237-c1e4-481f-be25-ef1ee5ee7ee7","logs":[],"done":null}],[49,53,5,"Check ranking errors","Compare failures by variant class",false,{"id":"f697dff8-5c8a-4bef-a589-12662f151ce7","logs":[],"done":null}],[56,60,5,"Test phenotype contribution","Paired comparison with and without HPO",false,{"id":"21be4cab-61d5-4aee-b90c-812e52bb7a63","logs":[],"done":null}],[63,67,6,"Test splicing contribution","Compare raw and contextual evidence",false,{"id":"d6ce3df2-14ad-4083-9fd9-b5480b24c6e0","logs":[],"done":null}],[70,74,6,"Freeze evaluation protocol","Lock model, metrics and held-out cases",false,{"id":"653105b0-8719-461e-a686-7ac976802fbe","logs":[],"done":null}],[77,81,6,"Evaluate held-out rankings","Report top-k recovery, median rank and case counts",false,{"id":"4abf4573-97cc-4103-8fa1-57cd8431c35f","logs":[],"done":null}],[84,88,5,"Write initial results","Provide a figure and limitations for thesis review",false,{"id":"77eabd5d-aed1-4a7f-80ad-713143993325","logs":[],"done":null}],[91,95,5,"Check sensitivity to missing data","Quantify changes or document limits",false,{"id":"eaaaa84a-17a5-4174-ba4f-0df45a047710","logs":[],"done":null}],[98,102,6,"Audit final comparisons","Confirm identical case sets and reproducible results",false,{"id":"6def49ee-508e-44e8-9d74-146182cc8800","logs":[],"done":null}],[105,107,4,"Freeze thesis results","Archive final numbers for dissertation",false,{"id":"dbbe6a20-38f2-4f85-b145-538b66a0997b","logs":[],"done":null}],[112,116,3,"Archive ML workflow","Save scripts, environment and run instructions",false,{"id":"7200048d-060a-4f11-8972-48332af47cfb","logs":[],"done":null}],[119,121,1,"Log follow-up questions","Defer further exploration until after submission",false,{"id":"a80f1000-388a-4dc5-b545-467f1b84bf0d","logs":[],"done":null}]],"a939101d-d547-4d51-887e-eda1bb278421"],["iRODS submission",26,40,0,"",{},null,[[0,1,2,"Confirm iRODS requirements","Agree destination and access with Z03",false,{"id":"fb4974d3-39a4-49f9-9e41-34cf4b1d4d22","logs":[],"done":null}],[2,5,3,"Audit submission metadata","Confirm eligibility with collaborators",false,{"id":"243d0b17-afb9-4be4-8383-35a7cbee56e6","logs":[],"done":null}],[6,8,4,"Prepare files and checksums","Approved manifest matches local files",false,{"id":"4a919fc7-b386-476b-a39a-868de78356f8","logs":[],"done":null}],[9,12,3,"Transfer approved files","Record transfer log and exceptions",false,{"id":"ec290d6a-6e5d-42f3-9ac6-8f0880e14bce","logs":[],"done":null}],[13,14,2,"Verify deposit","Check integrity and retrieval with Z03",false,{"id":"7fd41536-54ae-476e-946c-c6629484f159","logs":[],"done":null}]],"39c868e4-44f6-41a9-887c-904fc623b0ce"],["Thesis first draft",45,58,0,"",{},null,[[0,1,3,"Agree dissertation structure","Confirm format and review dates with Martin",false,{"id":"1b931fc5-3861-45e0-bec5-4dbcebe9d330","logs":[],"done":null}],[2,4,5,"Draft introduction","Research questions and motivation written",false,{"id":"ffd16e62-a03c-4950-b735-ac34dfeb8a35","logs":[],"done":null}],[7,9,6,"Draft cohort and methods sections","Include cohort counts and workflow figures",false,{"id":"1350108a-a1f7-4cdc-bfce-432448d8abbd","logs":[],"done":null}],[10,11,5,"Send first chapters","Share partial draft with Martin and list missing results",false,{"id":"0c5bce11-863b-4810-94b1-e14280b4282d","logs":[],"done":null}]],"d76f2f75-88c7-46e5-a240-13df0b57ab25"],["Dissertation and revisions",90,180,0,"",{},null,[[0,1,3,"Reopen February draft","Resolve structural feedback and list chapter gaps",false,{"id":"18f0369a-0b55-4671-8cba-440e299de086","logs":[],"done":null}],[4,8,6,"Write VariantPiper results","Include scaling and concordance analysis",false,{"id":"039d30f3-1427-4abc-985d-5576a4e0bd28","logs":[],"done":null}],[11,15,6,"Draft CALIGO chapter","Connect methods, figures and limitations",false,{"id":"193036f5-3b07-4f2e-a3ae-a7ac38d38712","logs":[],"done":null}],[18,22,6,"Draft remaining methods","Splicing, ranking and clinical sections with explicit gaps",false,{"id":"dc7d8103-6733-4d93-93b7-93cdcffe9c23","logs":[],"done":null}],[25,29,7,"Send full working draft","Request first full review with pending results marked",false,{"id":"ec74b213-b1f5-4c4a-8d26-6f01f8d0f2ff","logs":[],"done":null}],[32,36,7,"Apply review round one","Record decisions and send revised chapters",false,{"id":"ad33c3cd-04d6-43de-9e4a-7caec3d0c4c0","logs":[],"done":null}],[39,43,7,"Insert splicing results","Incorporate final evaluation and uncertainties",false,{"id":"431132c6-6d8a-4d56-aed0-8bb402b7301a","logs":[],"done":null}],[46,50,7,"Prepare second full review","Send updated draft and targeted questions",false,{"id":"e1ab937b-9de6-409b-b308-140977b97d6f","logs":[],"done":null}],[53,57,8,"Incorporate feedback and ML results","Revise discussion and send next iteration",false,{"id":"3b3b2be6-8270-4a5d-92df-a861d1e1d72e","logs":[],"done":null}],[60,60,2,"Confirm May review status","Agree remaining changes with Martin",false,{"id":"6a0e80a8-d711-4cec-81a4-2230755caa76","logs":[],"done":null}],[61,64,5,"Update clinical findings","Freeze evidence included in the thesis",false,{"id":"cc6cb505-a045-40d6-94f4-432542b631d4","logs":[],"done":null}],[67,71,6,"Revise general discussion","Align conclusions and limitations",false,{"id":"69868958-f755-4c05-b84d-ab493e7798ac","logs":[],"done":null}],[74,78,7,"Insert frozen ML results","Check values across chapters and figures",false,{"id":"8ccc25f1-0f6d-464a-927c-c3e99444caf7","logs":[],"done":null}],[81,83,5,"Proofread final dissertation","Resolve corrections and export final PDF",false,{"id":"8deef168-6aec-49d2-b1db-39da795dda70","logs":[],"done":null}]],"3d5c0437-795c-4e0e-ad5a-0f8ec706f7fd"],["Thesis Submission",151,180,0,"",{},"submit",[[0,3,2,"Verify submission requirements","Confirm faculty process, deadlines and documents",false,{"id":"4b36cfc4-5a69-4fd2-a128-499c3decf1d2","logs":[],"done":null}],[6,10,2,"Assemble forms","Identify missing signatures and approvals",false,{"id":"5dbd4fb4-fa87-4f0a-acd8-4686904411a1","logs":[],"done":null}],[13,17,2,"Confirm supervisor review","Agree submission readiness or contingency date",false,{"id":"8591ac66-b8f9-41a6-b8ff-1c3c3676516a","logs":[],"done":null}],[23,24,3,"Check final package","Verify PDF, forms, approvals and required copies",false,{"id":"971d75ed-bde1-4d6e-9fbb-6349abb5f284","logs":[],"done":null}],[27,29,2,"Submit if ready","Save receipt or agree revised date with Martin",false,{"id":"679dc500-84f4-460f-aaa3-f7dc86672334","logs":[],"done":null}]],"5da11c92-4caf-4e26-8136-41f5b5d150ad"],["DSD case review",-14,272,0,"",{},null,[[38,39,2,"Reconcile long-read reports","Check status of seventh trio and outstanding cases",false,{"id":"06df0895-79c4-4d57-95de-24003be0d136","logs":[],"done":null}],[45,49,3,"Review candidate SV losses","Check representative GGTyper exclusions separately",false,{"id":"bd80ab8d-4522-4c66-b3b6-9f03f00fe091","logs":[],"done":null}],[59,63,2,"Review duo inheritance","Flag uncertain segregation and sex chromosome assumptions",false,{"id":"a8db6ead-3941-4861-bc3d-6b79a01b028c","logs":[],"done":null}],[80,84,2,"Review HPO pilot cases","Confirm changes with clinical collaborators",false,{"id":"88f25092-dacf-4f41-8c02-32190da94f05","logs":[],"done":null}],[94,97,2,"Review unresolved cases","Document next steps for highest-priority cases",false,{"id":"08b65e33-a5b4-4680-a011-72309cfa1d68","logs":[],"done":null}],[108,112,2,"Check phenotype mismatches","Agree criteria for panel expansion",false,{"id":"4284d08e-3718-45ff-b74f-5ce0d65440b1","logs":[],"done":null}],[122,126,2,"Review additional candidates","Document evidence and pending questions",false,{"id":"5151ed06-a1b6-4d01-a847-abff6ae93b49","logs":[],"done":null}],[136,140,3,"Discuss clinical shortlist","Record candidate disposition",false,{"id":"42322497-e0ec-4c66-bf8f-a3bcb03d00ef","logs":[],"done":null}],[150,154,3,"Summarise for thesis","Separate confirmed outcomes from pending cases",false,{"id":"9d05863f-c7ce-4167-adfb-6ca97ab9d51c","logs":[],"done":null}],[165,168,2,"Confirm clinical cut-off","Document outcomes eligible for thesis",false,{"id":"0fe7a232-0a6d-47bc-834f-f276487e9eed","logs":[],"done":null}],[178,182,2,"Check pending clinical requests","Record handover items",false,{"id":"d11ad3b1-4d14-4b2a-86c9-95a2e4393607","logs":[],"done":null}],[199,203,4,"Review new feedback","Update case log after thesis cut-off",false,{"id":"4bcbdc7d-6d53-4c7a-b696-8056a6044da0","logs":[],"done":null}],[227,231,4,"Follow up unresolved cases","Agree remaining analyses",false,{"id":"ffa21c9c-8fa8-465e-b8d3-e494c64482e9","logs":[],"done":null}],[262,266,4,"Close outstanding reviews","Summarise evidence by proband",false,{"id":"e99966ba-1f12-46d8-8813-4eb1cece1b10","logs":[],"done":null}],[283,286,3,"Transfer case log","Confirm named clinical owner",false,{"id":"4b829039-2820-4afc-af83-b79bea4c3c44","logs":[],"done":null}],[0,0,1,"Rerun Sample S025","",true,{"id":"a2b05a7d-3da0-4128-94c2-ca8e48b33768","logs":[["2026-12-21",2]],"unestimated":false,"done":"2026-12-21"}],[33,35,2,"Collect clinical feedback","Record priorities and handover contacts",true,{"id":"bb21c4e7-a53b-4340-aac1-83403ad6fb2a","logs":[["2026-12-21",2]],"done":"2026-12-21","unestimated":false}]],"05e24c4b-a4aa-49ec-82bb-49e88e9b9202"],["Publications and handover",181,364,0,"",{},null,[[0,6,5,"Check paper and chapter status","Schedule revisions and verify journal submission",false,{"id":"0d497445-2bc4-487a-b5a7-d222ad185f4a","logs":[],"done":null}],[11,15,6,"Address outstanding comments","Send response draft or record current status",false,{"id":"d2ef8cd8-55aa-441b-8568-ebcae71010dc","logs":[],"done":null}],[18,22,5,"Prepare career materials","Update CV and select suitable positions",false,{"id":"03060d07-6a69-475f-9dfe-548d0a88a735","logs":[],"done":null}],[32,36,6,"Document VariantPiper","Verify reproduction steps",false,{"id":"012f12fa-831e-4839-8d04-b4f5a76c6cd6","logs":[],"done":null}],[46,50,6,"Document CALIGO","Check release and benchmark instructions",false,{"id":"f7aff444-a6ee-485b-a459-c5af72a5ff3a","logs":[],"done":null}],[67,71,6,"Archive analyses","Inventory scripts, resources and permissions",false,{"id":"10d8d26f-32a2-4622-9f41-cd350d7a7d0d","logs":[],"done":null}],[81,85,4,"Review career applications","Update application plan",false,{"id":"73c04acd-7d71-4fe3-a948-99a2864c11ec","logs":[],"done":null}],[95,99,5,"Check doctoral paperwork","Confirm examination arrangements if applicable",false,{"id":"5449e970-6fb3-4f94-a2af-f972cae24fce","logs":[],"done":null}],[109,113,6,"Prepare defence material","Draft talk and likely questions",false,{"id":"249e0375-385f-49f2-9163-a59e4840e137","logs":[],"done":null}],[123,127,6,"Test handover","Ask successor to reproduce an example",false,{"id":"fe7f29dd-31dd-47f5-9f6e-5d2b56701c73","logs":[],"done":null}],[137,141,5,"Resolve handover gaps","Record ownership and remaining support needs",false,{"id":"99434f48-9cb7-4ad1-ab28-937b2e15efbf","logs":[],"done":null}],[153,155,4,"Close publication actions","Confirm corresponding author contacts",false,{"id":"19f598e5-b44f-4f07-a664-8bb2224d590c","logs":[],"done":null}],[165,169,5,"Complete contract handover","Check files, access and institutional requirements",false,{"id":"a9cbb591-2f09-4e3d-870a-ba08619250ae","logs":[],"done":null}]],"bf18a599-f186-4eca-8862-f95be3449001"]],"updated":1797865818924,"settings":{"minutes":25,"limit":30},"backup":1797874439866,"verified":1797865818924,"created":1797874439866}</script>
+<script>
+const $=id=>document.getElementById(id),m='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),c=['#2166a3','#107969','#64778b'],svg=$('chart'),hist=[];let rows=JSON.parse($('data').textContent),i=0,drag=null;
+function remember(){hist.push(JSON.stringify(rows));if(hist.length>20)hist.shift()}
+const base=Date.UTC(2027,0,1),iso=d=>new Date(base+d*86400000).toISOString().slice(0,10),num=v=>(Date.parse(v)-base)/86400000,fmt=d=>iso(d).slice(8)+' '+m[+iso(d).slice(5,7)-1]+(d<0?' 26':''),X=d=>436+(d+14)*1104/379;
+const esc=t=>t.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function loads(rs){let a=Array(379).fill(0);for(let r of rs)for(let k=r[1];k<=r[2];k++)a[k+14]++;return a}
+function conflict(rs){let a=loads(rs),d=a.findIndex(v=>v>5);if(d<0)return '';let f=d;while(a[f+1]>5)f++;return 'Five-task limit exceeded on '+fmt(d-14)+(f>d?' – '+fmt(f-14):'')+'. Choose different dates.'}
+function target(){return rows.find(r=>r[6]==='submit'||/^(thesis|dissertation) submission$/i.test(r[0]))}
+function summary(full){
+let counts=loads(rows),periods=[];
+for(let j=0;j<379;j++){if(counts[j]!==5)continue;let a=j;while(counts[j+1]===5)j++;periods.push(fmt(a-14)+(j>a?' to '+fmt(j-14):''))}
+let t=target(),lines=['Dec 2026 – Dec 2027 PhD plan — computational genomics and DSD','Book chapter due in March. Several thesis reviews with Martin by 31 May. Contract ends 31 December.',t?'Proposed submission window: '+fmt(t[1])+' to '+fmt(t[2])+'.':'Submission target unspecified.','Maximum 5 overlapping rows per day. Peak: '+Math.max(...counts)+'. Full capacity: '+(periods.join(', ')||'none')+'.','Dates inclusive. Durations are calendar days, not effort estimates.',''];
+lines.push(unplanned().length+' unscheduled open tasks');rows.forEach(([name,b,e,k,l,p,s,tasks],n)=>{lines.push((n+1)+'. '+name+' - '+fmt(b)+' to '+fmt(e)+' ('+progressText(tasks)+' completed)');if(full)for(let [x,y,h,t,o,z] of tasks)lines.push((z?'[x] ':'[ ] ')+(x===null?'Unscheduled':fmt(b+x)+' to '+fmt(b+y))+' / '+h+'h / '+t+(o?' - '+o:''))});return lines.join('\n')}
+function preview(){$('plain').value=summary($('detail').checked);$('feedback').textContent='Ready. Use Copy text to copy this version.'}
+async function copyText(){preview();try{await navigator.clipboard.writeText($('plain').value);$('feedback').textContent='Copied. Paste into your chat with Ctrl+V.'}catch{$('plain').focus();$('plain').select();$('feedback').textContent='Text selected. Press Ctrl+C or Command+C to copy.'}}
+$('copyPlan').onclick=()=>{$('share').showModal();copyText()};$('again').onclick=copyText;$('detail').onchange=copyText;$('txt').onclick=()=>dl(new Blob([$('plain').value],{type:'text/plain;charset=utf-8'}),'.txt');$('exit').onclick=()=>$('share').close();
+function draw(){sync();if(document.body.classList.contains("daily"))daily();else if(!document.body.classList.contains("annual"))renderWeeks();refreshList();
+let deadline=target();
+
+$('peak').textContent='Peak '+Math.max(...loads(rows))+' / 5';let h=645/Math.max(1,rows.length),size=Math.min(25,h*.56);
+
+let a='',rect=(x,y,w,h,f,r=0)=>a+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'"/>',txt=(x,y,t,s=25,w=400,f='#15324b',align='start')=>a+='<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" font-size="'+s+'" font-weight="'+w+'" fill="'+f+'">'+t+'</text>';
+rect(0,0,1600,900,'white');txt(48,66,'PhD research and writing plan · Dec 2026 – Dec 2027',39,700);txt(1550,62,'Ali Hassan     /     M04',24,400,'#516579','end');
+let all=rows.flatMap(r=>r[7]);txt(49,116,progressText(all)+' tasks complete     /     '+unplanned().length+' unscheduled',23,500,'#146e63');txt(425,181,'Done',19,600,'#436076','end');
+txt(1550,116,'Today · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),22,600,'#b9442e','end');
+rect(436,148,X(0)-436,700,'#dbe9f2');txt((436+X(0))/2,181,'Dec',17,700,'#244764','middle');for(let j=0;j<12;j++){let x=X(num("2027-"+String(j+1).padStart(2,"0")+"-01")),w=X((Date.UTC(2027,j+1,1)-base)/86400000)-x;rect(x,148,w,700,j%2?'#f6f9fc':'#edf3f8');txt(x+w/2,183,m[j],24,700,'#244764','middle')}
+for(let j=0;j<=rows.length;j++)rect(48,202+h*j,1492,1,'#cbd9e4');
+[3,5,12].forEach(v=>rect(X((Date.UTC(2027,v,1)-base)/86400000)-1,148,2,700,'#8297aa'))
+rows.forEach(([name,b,e,k],j)=>{let y=202+j*h,ctx=document.createElement('canvas').getContext('2d');ctx.font='bold '+size+'px Arial';let fs=Math.min(size,295*size/ctx.measureText(name).width);
+a+='<g data-i="'+j+'" style="cursor:pointer"><title>'+esc(name)+' / '+fmt(b)+' – '+fmt(e)+' ('+(e-b+1)+' days)</title>';rect(48,y,1492,h-1,'transparent');txt(49,y+h/2+fs*.34,esc(name),fs,600);let ts=rows[j][7];txt(425,y+h/2+6,progressText(ts),Math.min(19,size),600,'#166a60','end');a+='<g data-bar="'+j+'" style="cursor:grab;touch-action:none">';let w=X(e+1)-X(b);rect(X(b),y+h*.24,w,h*.52,ts.length&&ts.every(t=>t[5])?'#107969':'#23679c',Math.min(6,w/2));if(w<=145&&h>30)txt(X(e+1)<1370?X(e+1)+9:X(b)-9,y+h/2+6,fmt(b)+' – '+fmt(e),17,600,'#244764',X(e+1)<1370?'start':'end');if(w>145&&h>30)txt(X(b)+12,y+h/2+6,fmt(b)+' – '+fmt(e),17,600,'white');a+='</g></g>'});
+let marker=X(Math.max(-14,Math.min(365,num(today()))));a+='<g pointer-events="none"><line id="todayLine" x1="'+marker+'" x2="'+marker+'" y1="199" y2="848" stroke="#ce4328" stroke-width="3"/><circle cx="'+marker+'" cy="199" r="6" fill="#ce4328"/></g>';
+svg.innerHTML=a;$('undo').disabled=!hist.length;
+$('msg').textContent=''
+}
+
+let draft;
+
+let current=-1;
+
+function progressText(ts){return ts.filter(t=>t[5]).length+'/'+ts.length}
+function unplanned(){return rows.flatMap((r,j)=>r[7].map((t,k)=>({t,j,k}))).filter(x=>x.t[0]===null&&!x.t[5])}
+function showList(j){current=j;$('capture').value='';$('list').showModal();refreshList();$('items').scrollTop=0}
+function refreshList(){
+let u=unplanned();$('inbox').textContent='Unscheduled ('+u.length+')';$('inbox').classList.toggle('hot',!!u.length);
+if(!$('list').open)return;
+let r=rows[current],ts=r?r[7]:[],entries=r?ts.map((t,k)=>({t,j:current,k})).sort((x,y)=>(x.t[0]??-1)-(y.t[0]??-1)):u;
+$('listTitle').textContent=r?r[0]:'Unscheduled tasks';
+$('details').textContent=r?fmt(r[1])+' – '+fmt(r[2])+'   /   '+progressText(ts)+' complete   /   '+u.filter(x=>x.j===current).length+' unscheduled':'Assign dates to put a task on the weekly Gantt. Completed items stay in their workstream.';if(r)$('details').textContent+=' · '+report(ts);
+for(let id of ['config','removeGroup','quick','progress'])$(id).hidden=!r;
+$('createJob').disabled=!rows.length;$('progress').max=ts.length||1;$('progress').value=ts.filter(t=>t[5]).length;
+$('items').innerHTML=entries.map(({j,k,t})=>'<article data-j="'+j+'" data-k="'+k+'"><input aria-label="Completed" type="checkbox" '+(t[5]?'checked':'')+'><div class="text"><b class="'+(t[5]?'done':'')+'">'+esc(t[3])+'</b><small>'+(!r?esc(rows[j][0])+' · ':'')+(t[0]===null?'Unscheduled':fmt(rows[j][1]+t[0])+' – '+fmt(rows[j][1]+t[1]))+' · '+t[2]+'h</small><small>'+esc(t[4])+'</small></div><button>'+(t[0]===null&&!t[5]?'Schedule':'Edit')+'</button><button class="danger">Delete</button></article>').join('')||'<p>'+(r?'Add your first task above.':'Inbox clear. All open tasks have dates.')+'</p>'}
+$('inbox').onclick=()=>showList(-1);$('finish').onclick=()=>$('list').close();
+$('config').onclick=()=>{$('list').close();panel(current)};
+$('removeGroup').onclick=()=>removeRow(current);
+$('createJob').onclick=()=>job(Math.max(0,current),-1,true);
+$('quick').onsubmit=e=>{e.preventDefault();let t=$('capture').value.trim();if(!t)return;remember();rows[current][7].push([null,null,2,t,'',false]);$('capture').value='';draw();$('items').scrollTop=0};
+$('items').onclick=e=>{let el=e.target.closest('article');if(!el)return;let j=+el.dataset.j,k=+el.dataset.k,t=rows[j][7][k];if(e.target.type==='checkbox'){remember();t[5]=e.target.checked;draw()}else if(e.target.classList.contains('danger')){remember();rows[j][7].splice(k,1);draw()}else job(j,k)};
+function removeRow(j){let r=rows[j];if(!confirm('Delete “'+r[0]+'” and all '+r[7].length+' of its tasks? You can undo this.'))return;remember();rows.splice(j,1);$('list').close();$('edit').close();$('which').value='-1';draw()}
+
+function validate(){let b=num($('start').value),e=num($('end').value);let valid=b>=-14&&e<365&&e>=b;$('duration').textContent=valid?(e-b+1)+' calendar days':'';draft[1]=b;draft[2]=e;let error=valid&&draft[7]?.some(t=>t[1]>e-b)?"Move detailed tasks inside the shorter window first.":valid?conflict([...rows.filter((_,j)=>j!==i),draft]):'Choose a valid date range from 18 Dec 2026 to 31 Dec 2027.';$('error').textContent=error;return !error}
+function panel(j){i=j;let d=loads(rows).findIndex(v=>v<5);d=d<0?-14:d-14;draft=j===rows.length?['',d,d,0,'',{}]:structuredClone(rows[j]);draft[7]??=[];$('heading').textContent=j===rows.length?'Add workstream':'Edit workstream';$('titleInput').value=draft[0];$('start').value=iso(draft[1]);$('end').value=iso(draft[2]);$('pos').innerHTML=Array.from({length:Math.max(rows.length,j+1)},(_,n)=>'<option>'+(n+1)+'</option>').join('');$('pos').selectedIndex=j;$('deleteRow').hidden=j===rows.length;validate();$('edit').showModal()}
+$('add').onclick=()=>panel(rows.length);$('cancel').onclick=()=>$('edit').close();$('start').oninput=$('end').oninput=validate;
+
+$('close').onclick=()=>{if(!validate())return;draft[0]=$('titleInput').value.trim();if(!draft[0])return $('error').textContent='Enter a task name.';remember();rows.splice(i,1);rows.splice($('pos').selectedIndex,0,draft);$('edit').close();draw()};
+$('deleteRow').onclick=()=>removeRow(i);
+$('undo').onclick=()=>{if(hist.length){rows=JSON.parse(hist.pop());draw()}};
+svg.onpointerdown=e=>{let g=e.target.closest('[data-i]');if(!g)return;let j=+g.dataset.i;if(!e.target.closest('[data-bar]'))return panel(j);svg.setPointerCapture(e.pointerId);drag=[j,e.clientX,...rows[j].slice(1,3),0]};
+svg.onpointermove=e=>{if(!drag)return;let [j,x,b,f]=drag,n=Math.min(364-f,Math.max(-14-b,Math.round((e.clientX-x)*1600/svg.clientWidth*379/1104)));drag[4]=n;svg.querySelector('[data-bar="'+j+'"]').setAttribute('transform','translate('+n*1104/379+' 0)')};
+svg.onpointercancel=()=>{drag=null;draw()};svg.onpointerup=()=>{if(!drag)return;let [j,x,b,f,n]=drag;drag=null;if(!n)return showList(j);let copy=structuredClone(rows);copy[j][1]+=n;copy[j][2]+=n;let err=conflict(copy);if(err){draw();$("msg").textContent=err+" Drag cancelled.";return}remember();rows[j][1]+=n;rows[j][2]+=n;draw()};
+function clean(){let doc=document.documentElement.cloneNode(true);for(let id of ['grid','chart','when','which','parent','plain','items','listTitle','details'])doc.querySelector('#'+id).replaceChildren();doc.querySelector('#limit').setAttribute('value',$('limit').value);doc.querySelector('body').classList.remove('annual');for(let id of ['entries','drows','dsummary','qstream','qnote','qparent','status','groups','info'])doc.querySelector('#'+id).replaceChildren();doc.querySelectorAll('dialog,details').forEach(e=>e.removeAttribute('open'));doc.querySelector('body').className='';doc.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('primary',x.dataset.mode==='weekly'));return doc.outerHTML}
+let first=-18,idx=-1,kjob=-1
+function opts(){return rows.map((r,j)=>'<option value="'+j+'">'+esc(r[0])+'</option>').join('')}
+function week(d){return d-(d+25)%7}
+function workDay(d){return (d+25)%7<5&&d!==-7&&d!==0}function weekdays(x,y){let a=[];for(let d=x;d<=y;d++)if(workDay(d))a.push(d);return a}
+function showH(v){return +v.toFixed(2)+'h'}
+$('when').innerHTML=m.map((v,j)=>'<option value="'+Math.max(-4,week(num('2027-'+String(j+1).padStart(2,'0')+'-01')))+'">'+v+' 2027</option>').join('');$('when').options[0].value=3;$('when').insertBefore(new Option('Dec 2026','-18'),$('when').firstChild);
+function renderWeeks(){ $('when').selectedIndex=first< -4?0:1+new Date(base+Math.max(0,first+3)*86400000).getUTCMonth();
+let q=$('which'),sel=q.value||'-1';q.innerHTML='<option value="-1">All workstreams</option>'+opts();q.value=sel;if(q.selectedIndex<0)q.selectedIndex=0;
+let hours={},n=0,z=0;rows.forEach(r=>(r[7]||[]).forEach(t=>{n++;if(t[5])z++;if(t[0]===null)return;let a=weekdays(r[1]+t[0],r[1]+t[1]);if(!a.length)a=[r[1]+t[0]];for(let d of a)hours[week(d)]=(hours[week(d)]||0)+t[2]/a.length}));
+let lim=+$('limit').value||24,over=Object.keys(hours).map(Number).filter(x=>hours[x]>lim+.001).sort((a,b)=>a-b);
+$('stat').textContent=z+' of '+n+' tasks complete. Peak planned effort '+showH(Math.max(0,...Object.values(hours)))+' per week. February covers initial chapters. Aim for a full working draft in April.';
+$('alert').textContent=over.length?'Over budget in weeks starting '+over.map(v=>fmt(v)+' ('+showH(hours[v])+')').join(', '):'';
+$('back').disabled=first<=-18;$('next').disabled=first>=week(364);$('newJob').disabled=!rows.length;
+let R=rows[+q.value],full=$('focus').value==='0'&&R;$('focus').options[2].disabled=!R;if(!R&&!+$('focus').value)$('focus').value=6;if(full){first=week(R[1]);$('back').disabled=$('next').disabled=true}$('when').disabled=!!full;
+let span=full?1+(week(R[2])-first)/7:+$('focus').value,visible=[], weeks=Array.from({length:span},(_,j)=>first+7*j);hours={};rows.forEach((r,j)=>{if(R&&R!==r)return;for(let t of r[7]){if($('pending').checked&&t[5])continue;if(t[0]!=null)allocate(r,t,(d,h)=>hours[week(d)]=(hours[week(d)]||0)+h)}});
+$('stat').textContent+='  ·  '+actual((R?[R]:rows).flatMap(r=>r[7]).filter(t=>!$('pending').checked||!t[5]),first,first+7*span-1)+' during displayed weeks (including moved tasks)';let dummy=0,out='<table style="min-width:'+(Math.max(990,span*165))+'px"><thead><tr><th style="width:39%">Task and completion criteria</th><th style="width:15%">Dates</th><th style="width:6%">Effort</th>';
+for(let w of weeks)out+='<th style="background:'+(w>364?'#8092a4':(hours[w]||0)>lim+.001?'#963e17':'#173650')+'">'+(w>364?'':fmt(Math.max(-14,w))+'<small>'+showH(hours[w]||0)+'</small>')+'</th>';
+out+='</tr></thead><tbody>';let count=0;
+rows.forEach((r,j)=>{if(+q.value>=0&&j!==+q.value)return;let list=(r[7]||[]).map((t,k)=>[t,k]).filter(([t])=>(full||t[0]!==null)&&(!$('pending').checked||!t[5])&&(full||r[1]+t[1]>=first&&r[1]+t[0]<first+7*span)).sort((a,b)=>a[0][0]-b[0][0]);if(!list.length&&+q.value<0)return;count++;
+out+='<tr><td class="grp" colspan="'+(span+3)+'"><button data-new="'+j+'">+ Task</button>'+esc(r[0])+' · '+esc(report(list.map(v=>v[0]),full?-Infinity:first,full?Infinity:first+span*7-1))+' &nbsp; '+fmt(r[1])+' – '+fmt(r[2])+'</td></tr>';
+for(let [t,k] of list){let [a,b,h,name,done,ok]=t;visible.push(t);let uns=a===null;a+=r[1];b+=r[1];out+='<tr class="line" data-r="'+j+'" data-k="'+k+'"><td><input type="checkbox" aria-label="Complete task" '+(ok?'checked':'')+'><b class="'+(ok?'done':'')+'">'+esc(name)+'</b><small>'+esc(done)+'</small></td><td>'+(uns?'Unscheduled':fmt(a)+' – '+fmt(b))+'</td><td>'+showH(h)+'</td>';
+for(let w of weeks){let x=Math.max(w,a),y=Math.min(b,w+6);out+='<td class="cell">'+(!uns&&x<=y?'<div class="bar" style="background:'+(ok?'#9ebbad':'#23679c')+';margin-left:'+100*(x-w)/7+'%;width:'+100*(y-x+1)/7+'%"></div>':'')+'</td>'}out+='</tr>'}});
+$('grid').innerHTML=out+'</tbody><tfoot><tr><td colspan="2">Total effort · '+('Visible tasks · '+visible.length+' · '+showH(sum(visible.filter(t=>t[0]==null)))+' unscheduled')+'</td><td>'+showH(sum(visible))+'</td>'+weeks.map(w=>'<td>'+showH(hours[w]||0)+'</td>').join('')+'</tr></tfoot></table>'+(count?'':'<p>No tasks in this view.</p>');
+}
+$('focus').onchange=renderWeeks;function range(){let r=rows[+$('parent').value];$('range').textContent=fmt(r[1])+' – '+fmt(r[2]);for(let id of ['jd','jf']){$(id).min=iso(r[1]);$(id).max=iso(r[2])}}
+function job(j,k=-1,later=false){idx=j;kjob=k;let r=rows[j],x=Math.min(r[2],Math.max(first,r[1]))-r[1],t=k<0?[x,x,2,'','',false]:r[7][k];$('parent').innerHTML=opts();$('parent').value=j;range();$('task').value=t[3];$('outcome').value=t[4];$('jd').value=iso(r[1]+t[0]);$('jf').value=iso(r[1]+t[1]);$('eff').value=t[2];$('complete').checked=t[5];$('drop').hidden=k<0;$('bad').textContent='';$('jobhead').textContent=k<0?'New task':'Edit task';$('later').checked=later;$('dates').hidden=later;if(t[0]===null){$('jd').value='';$('jf').value=''}meta=structuredClone(t[6]||fresh());$('day').value=today();$('qty').value='';$('log').open=false;later=later||t[0]===null;$('later').checked=later;$('dates').hidden=later;logs();$('job').showModal()}
+$('later').onchange=()=>$('dates').hidden=$('later').checked;
+$('parent').onchange=range;$('no').onclick=()=>$('job').close();
+$('yes').onclick=()=>{let j=+$('parent').value,r=rows[j],a=num($('jd').value),b=num($('jf').value),h=+$('eff').value,t=$('task').value.trim();let later=$("later").checked;if(!((later||(a>=r[1]&&b>=a&&b<=r[2]))&&h>=0&&t))return $('bad').textContent='Enter a name, non-negative effort and dates inside this workstream.';if($('qty').value&&!record())return;meta.unestimated=h===0;remember();if(kjob>=0)rows[idx][7].splice(kjob,1);(r[7]??=[]).push([later?null:a-r[1],later?null:b-r[1],h,t,$('outcome').value,$('complete').checked,meta]);$('job').close();if(!later&&(a>=first+7*+$('focus').value||b<first))first=week(a);if(+$('which').value>=0)$('which').value=j;draw()};
+$('drop').onclick=()=>{remember();rows[idx][7].splice(kjob,1);$('job').close();draw()};
+$('grid').onclick=e=>{let tr=e.target.closest('.line');if(e.target.dataset.new!=null)return job(+e.target.dataset.new);if(!tr)return;let j=+tr.dataset.r,k=+tr.dataset.k;if(e.target.tagName==='INPUT'){remember();rows[j][7][k][5]=e.target.checked;draw()}else job(j,k)};
+$('newJob').onclick=()=>job(+$('which').value<0?Math.max(0,rows.findIndex(r=>r[2]>=first&&r[1]<first+42)):+$('which').value);
+function view(mode){
+document.body.className=mode
+document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('primary',x.dataset.mode===mode))
+draw()
+}
+$('views').onclick=e=>{if(e.target.dataset.mode)view(e.target.dataset.mode)}
+$('slideExport').onchange=e=>{let v=e.target.value;e.target.value='';if(v)$(v).click()}
+let childOf=null,clockDate=new Date().toLocaleDateString('sv-SE')
+setInterval(()=>{if(clockDate!==today()){if($('selectedDay').value===clockDate)$('selectedDay').value=today();clockDate=today();if(document.body.className==='annual')draw();else if(document.body.className==='daily')daily()}},60000)
+function dateD(){return $('selectedDay').value||today()}
+function navigateDay(date){$('selectedDay').value=date;daily()}
+$('prevD').onclick=()=>navigateDay(iso(num(dateD())-1))
+$('nextD').onclick=()=>navigateDay(iso(num(dateD())+1))
+$('nowD').onclick=()=>navigateDay(today())
+$('selectedDay').onchange=()=>navigateDay(dateD())
+$('hideD').onchange=()=>daily()
+function daily(){
+let date=dateD(),d=num(date),planned=0,remaining=0,logged=null,done=0,count=0,unknown=0,items=[],names=new Map()
+$('dtitle').textContent=new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})
+$('quickD').disabled=!rows.length
+rows.forEach((r,j)=>r[7].forEach((t,k)=>{
+let v=t[6];names.set(v.id,t[3]);let h=null,x=null
+for(let [z,n] of v.logs)if(z===date){x=(x??0)+n;logged=(logged??0)+n}
+if(t[0]!=null&&d>=r[1]+t[0]&&d<=r[1]+t[1]){h=0;allocate(r,t,(day,n)=>{if(day===d)h=n})}
+if(h===null&&x===null)return
+if(h!==null){count++;planned+=h;if(t[5])done++;else remaining+=h;if(v.unestimated)unknown++}
+if(t[5]&&$('hideD').checked)return
+items.push({j,k,t,r,v,h,x,star:v.focusDays?.includes(date)||false})
+}))
+$('dsummary').textContent=showH(planned)+' planned   ·   '+(logged===null?'No time logged':showH(logged)+' logged')+'   ·   '+done+' / '+count+' complete   ·   '+showH(remaining)+' remaining'+(unknown?'   ·   '+unknown+' without estimates':'')
+$('drows').innerHTML=items.sort((a,b)=>b.star-a.star||a.t[5]-b.t[5]).map(({j,k,t,r,v,h,x,star})=>{
+let multi=t[1]>t[0],editable=h!==null&&!t[5]
+return `<tr data-j="${j}" data-k="${k}" class="${star?'chosen':''}"><td><input aria-label="Completed" type="checkbox" data-act="tick" ${t[5]?'checked':''}><button data-act="star" class="star" aria-label="Daily focus" aria-pressed="${star}">${star?'★':'☆'}</button></td><td><details><summary class="${t[5]?'done':''}">${esc(t[3])}</summary><p>${esc(t[4])||'No completion criteria yet.'}</p><div class="tools"><button data-act="edit">Edit task</button>${editable?`<button data-act="split">+ Subtask</button></div><small>${multi?'Move the entire task and keep its calendar duration.':'Move this task'}</small><div class="tools"><button data-act="tomorrow">Tomorrow</button><button data-act="work">Next working day</button><input type="date" min="2026-12-18" max="2027-12-31" aria-label="New start date"><button data-act="move">Move</button><button data-act="unschedule">Unscheduled</button>`:''}</div></details>${v.parentId?'<small>Part of '+esc(names.get(v.parentId)||'removed task')+'</small>':''}${h===null?'<small>Time log only</small>':multi?'<small>'+fmt(r[1]+t[0])+' – '+fmt(r[1]+t[1])+' · '+showH(t[2])+' total</small>':''}</td><td>${esc(r[0])}</td><td>${h===null||v.unestimated?'—':showH(h)}</td><td><button class="time" data-act="log">${x===null?'+ Log':showH(x)}</button></td></tr>`
+}).join('')||'<tr><td colspan="5">'+(d< -14||d>364?'Choose a date from 18 Dec 2026 to 31 Dec 2027.':count?'Completed tasks hidden.':'No tasks scheduled for this date.')+'</td></tr>'
+}
+function canSchedule(j,start,end){
+if(!Number.isInteger(start)||start< -14||end>364)return alert('Choose a date between 18 Dec 2026 and 31 Dec 2027. The whole task must fit.')
+let r=rows[j]
+if(start>=r[1]&&end<=r[2])return true
+let copy=rows.slice();copy[j]=[...r];copy[j][1]=Math.min(start,r[1]);copy[j][2]=Math.max(end,r[2])
+let err=conflict(copy);if(err)return alert(err+' Choose a different date or adjust the workstream first.')
+return confirm('Extend '+r[0]+' to '+fmt(copy[j][1])+' – '+fmt(copy[j][2])+'? Other task dates will stay unchanged.')
+}
+function extend(r,a,b){let delta=Math.max(0,r[1]-a);if(delta)for(let t of r[7])if(t[0]!=null){t[0]+=delta;t[1]+=delta}r[1]-=delta;r[2]=Math.max(b,r[2])}
+$('drows').onclick=e=>{
+let action=e.target.dataset.act;if(!action)return
+let tr=e.target.closest('tr'),j=+tr.dataset.j,k=+tr.dataset.k,r=rows[j],t=r[7][k],v=t[6],date=dateD(),d=num(date)
+if(action==='edit'||action==='log'){job(j,k);$('day').value=date;if(action==='log'){$('log').open=true;$('qty').focus()}return}
+if(action==='split')return quickDay(j,t)
+if(action==='tick'){remember();t[5]=e.target.checked}
+else if(action==='star'){remember();let on=!v.focusDays?.includes(date);for(let row of rows)for(let task of row[7])if(task[6].focusDays)task[6].focusDays=task[6].focusDays.filter(x=>x!==date);if(on)(v.focusDays??=[]).push(date)}
+else if(action==='unschedule'){remember();t[0]=t[1]=null}
+else{
+let a=action==='move'?num(tr.querySelector('[type=date]').value):d+1
+if(action==='work')while(!workDay(a))a++
+let b=a+t[1]-t[0]
+if(!canSchedule(j,a,b))return
+remember();extend(r,a,b);t[0]=a-r[1];t[1]=b-r[1]
+}
+draw()
+}
+function quickDay(j,t){
+childOf=t;$('qheading').textContent=t?'Split off a subtask':'Quick add task'
+$('qparent').textContent=t?t[3]+' · Entered hours are deducted from the parent estimate.':''
+$('qname').value='';$('qstream').innerHTML=opts();$('qstream').value=j;$('qstream').disabled=!!t
+$('qh').value='';$('qdate').value=dateD();$('qnote').textContent=num(dateD())< -14||num(dateD())>364?'Choose a date from 18 Dec 2026 to 31 Dec 2027.':''
+$('qdialog').showModal()
+}
+$('quickD').onclick=()=>{let d=num(dateD());quickDay(Math.max(0,rows.findIndex(r=>d>=r[1]&&d<=r[2])),null)}
+$('qform').onsubmit=e=>{
+e.preventDefault()
+let j=+$('qstream').value,r=rows[j],a=num($('qdate').value),h=+$('qh').value,name=$('qname').value.trim(),v=fresh()
+if(!name)return $('qnote').textContent='Enter a task name.'
+if(childOf&&h>childOf[2])return $('qnote').textContent='Parent has '+showH(childOf[2])+' available. Increase its estimate or add independent work.'
+if(!canSchedule(j,a,a))return
+remember();extend(r,a,a)
+if(childOf){v.parentId=childOf[6].id;childOf[2]-=h}
+v.unestimated=!$('qh').value
+r[7].push([a-r[1],a-r[1],h,name,'',false,v])
+$('selectedDay').value=iso(a);first=week(a);$('qdialog').close();draw()
+}
+
+$('which').onchange=()=>{if(+$('which').value>=0)first=week(rows[+$('which').value][1]);$('when').value=first;renderWeeks()};$('pending').onchange=renderWeeks;$('limit').oninput=renderWeeks;
+$('when').onchange=()=>{first=+$('when').value;renderWeeks()};for(let id of ['back','next'])$(id).onclick=()=>{first=Math.max(-18,Math.min(week(364),first+(id==='back'?-7:7)*+$('focus').value));$('when').value=first;renderWeeks()};
+
+function dl(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='PhD_Gantt_Synced_2027'+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+const uid=()=>crypto.randomUUID?.()||'p'+Math.random().toString(36).slice(2),fresh=()=>({id:uid(),logs:[]}),today=()=>new Date().toLocaleDateString('sv-SE')
+let meta
+function logs(){
+$('entries').innerHTML=meta.logs.map(([d,h],i)=>'<div>'+d+' · '+showH(h)+' <button onclick="meta.logs.splice('+i+',1);logs()">Remove</button></div>').join('')
+$('logtitle').textContent='Actual effort · '+actual([{6:meta}])
+}
+function record(){let d=$('day').value,v=$('qty').value;if(!d||!v||+v<0||!isFinite(+v)){ $('bad').textContent='Check log date and hours';return false}
+meta.logs.push([d,+v*($('unit').selectedIndex?+$('minutes').value/60:1)]);$('qty').value='';logs();return true}
+$('record').onclick=record
+function allocate(r,t,fn){let a=weekdays(r[1]+t[0],r[1]+t[1]);if(!a.length)a=[r[1]+t[0]];for(let d of a)fn(d,t[2]/a.length)}
+function sum(ts){return ts.reduce((s,t)=>s+t[2],0)}
+function actual(ts,l=-Infinity,h=Infinity){let v=null;for(let t of ts)for(let [d,x] of t[6].logs)if(num(d)>=l&&num(d)<=h)v=(v??0)+x;return v===null?'no hours logged':showH(v)+' logged'}
+function report(ts,l,h){let u=ts.filter(t=>t[0]==null);return showH(sum(ts))+' estimated · '+actual(ts,l,h)+(u.length?' · '+u.length+' unscheduled ('+showH(sum(u))+')':'')}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const key='phd27-v2:'+location.pathname
+let stamp=0,backup=0,verified=0,last=0,timer,previous='',error='',requested='',dirty=false
+function state(){return {schema:2,rows,updated:stamp,settings:{minutes:+$('minutes').value,limit:+$('limit').value},backup,verified}}
+function status(){$('status').textContent=(error|| (dirty?'Saving…':last?'All changes saved in browser · '+new Date(last).toLocaleString():'Embedded copy'))+'   /   '+(backup?'File backup '+new Date(backup).toLocaleString():'No verified backup')+(stamp>verified?' · Changes not backed up':'')+(Date.now()-backup>604800000?' · Weekly backup due':'')+requested}
+function persist(){clearTimeout(timer);if(!dirty)return;try{let now=Date.now();localStorage.setItem(key,JSON.stringify({...state(),saved:now}));last=now;dirty=false;error=''}catch{error='Browser save failed · save a file now'}status()}
+function queue(){dirty=true;clearTimeout(timer);timer=setTimeout(persist,350);status()}
+window.addEventListener('pagehide',persist);document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()})
+function fingerprint(){return JSON.stringify([rows,$('minutes').value,$('limit').value])}
+function sync(){
+for(let r of rows){r[8]??=uid();for(let t of r[7]){let v=t[6]??=fresh();if(t[5]&&!v.done&&!v.unknown)v.done=today();if(!t[5]){v.done=null;delete v.unknown}}}
+let x=fingerprint();if(previous&&previous!==x){stamp=Date.now();queue()}previous=x
+
+}
+function check(s){
+let legacy=Array.isArray(s);if(legacy)s={rows:s,updated:0,schema:1}
+let ids=new Set(),date=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&iso(num(d))===d
+function id(x){if(typeof x!=='string'||!/^[\w-]+$/.test(x)||ids.has(x))throw Error();ids.add(x)}
+if(![1,2].includes(s.schema)||!Array.isArray(s.rows)||!Number.isSafeInteger(s.updated)||s.updated<0)throw Error()
+for(let r of s.rows){
+if(!Array.isArray(r)||typeof r[0]!=='string'||!r[0].trim()||!Number.isInteger(r[1])||!Number.isInteger(r[2])||r[1]< -14||r[2]>364||r[2]<r[1]||!Array.isArray(r[7]))throw Error()
+if(s.schema===1)r[8]??=uid();id(r[8])
+for(let t of r[7]){
+if(!Array.isArray(t)||!(t[0]===null&&t[1]===null||Number.isInteger(t[0])&&Number.isInteger(t[1])&&t[0]>=0&&t[1]>=t[0]&&t[1]<=r[2]-r[1])||!Number.isFinite(t[2])||t[2]<0||typeof t[3]!=='string'||typeof t[4]!=='string'||typeof t[5]!=='boolean')throw Error()
+if(s.schema===1)t[6]??={...fresh(),unknown:t[5]};let v=t[6];id(v.id);if(!Array.isArray(v.logs)||v.logs.some(e=>!Array.isArray(e)||!date(e[0])||!Number.isFinite(e[1])||e[1]<0)||v.done!=null&&!date(v.done))throw Error();if(v.focusDays!=null&&(!Array.isArray(v.focusDays)||!v.focusDays.every(date))||v.parentId!=null&&typeof v.parentId!=='string')throw Error()
+}}
+if(s.schema===2&&!(s.settings?.minutes>0&&s.settings.minutes<=180&&s.settings.limit>0&&s.settings.limit<=80))throw Error()
+return s}
+function loadState(s){rows=s.rows;stamp=s.updated;backup=s.backup||0;verified=s.verified||0;$('minutes').value=s.settings?.minutes||25;$('limit').value=s.settings?.limit||30}
+// Refresh unchanged HPO task descriptions in existing browser saves.
+function refreshHpo(saved,embedded){
+const current=saved.rows.find(row=>row[8]==='1e163092-a137-4a88-84f6-e6a622797618')
+const plan=embedded.rows.find(row=>row[8]==='1e163092-a137-4a88-84f6-e6a622797618')
+if(!current||!plan)return
+for(const [id,title,outcome] of [["ad809185-d29e-40d8-a153-96d7a2b0bd65","Implement minimal phenotype scoring","Reproducible small test case"],["efede13b-8179-4cb9-a685-4726a50f704c","Display HPO evidence","Report shows phenotype match and missing values"],["8cd90482-7d1b-46c9-865b-635b23823da9","Compare with and without HPO","Record rank changes in a small pilot"],["d0c17c70-18a1-402b-a1f9-37ab2c8665df","Decide on report regeneration","Document tests and eligible cases for reruns"],["b3d04189-7423-4ced-a5f1-9cb00c643e70","Test Lyrical HPO","When tested with the provided hpo terms for patients and how it is gonna effect our gene list."]]){
+const task=current[7].find(t=>t[6].id===id)
+const revised=plan[7].find(t=>t[6].id===id)
+if(task&&revised&&task[3]===title&&task[4]===outcome){
+task[3]=revised[3]
+task[4]=revised[4]
+}
+}
+}
+function init(){
+let embedded=$('data').dataset.version?JSON.parse($('data').textContent):check(rows)
+loadState(embedded)
+try{let raw=localStorage.getItem(key);if(raw){let s=check(JSON.parse(raw));if(s.updated>=stamp){refreshHpo(s,embedded);loadState(s);last=s.saved}}}catch{error='Browser storage unavailable or invalid · use file backup'}
+status()}
+$('limit').onchange=$('minutes').onchange=e=>{if(!e.target.checkValidity()||!+e.target.value)e.target.value=e.target.id==='limit'?30:25;sync()}
+$('save').onclick=()=>{$('groups').innerHTML=opts();$('info').textContent='';$('files').showModal()}
+function exportText(html,s){if(!html)return JSON.stringify(s,null,2)
+let d=$('data');d.dataset.version='2';d.textContent=JSON.stringify(s).replaceAll('<','\u003c')
+return '<!doctype html>'+clean()}
+function send(body,name){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob([body],{type:'application/octet-stream'}));el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(el.href),60000)}
+async function saveFile(html,native){
+let name=($('fname').value.trim().replace(/\.(html|json)$/i,'')||'PhD_2027')+(html?'.html':'.json'),s={...state(),created:Date.now()}
+try{if(native&&typeof window.showSaveFilePicker==="function"){
+let file=await showSaveFilePicker({id:'phd2027',suggestedName:name}),w=await file.createWritable();await w.write(exportText(html,{...s,backup:s.created,verified:s.updated}));await w.close();backup=s.created;verified=s.updated;requested='';queue();persist();$('info').textContent='File saved successfully.';return}
+send(exportText(html,s),name);requested=' · Download requested (unverified)';status();$('info').textContent=requested
+}catch(e){$('info').textContent=e.name==='AbortError'?'Cancelled':'Save failed. Use Download a copy.';if(e.name==='SecurityError'||e.name==='NotSupportedError')return saveFile(html,false)}}
+$('native').onclick=()=>saveFile(true,true);$('download').onclick=()=>saveFile(true,false);$('backup').onclick=()=>saveFile(false,true)
+function restore(raw){
+try{let s=check(JSON.parse(raw)),ts=s.rows.flatMap(r=>r[7])
+if(!confirm('Replace plan? Backup created '+(s.created?new Date(s.created).toLocaleString():'unknown')+' · '+s.rows.length+' workstreams · '+ts.length+' tasks · '+ts.filter(t=>t[5]).length+' completed.'+(s.updated<stamp?' WARNING — older than current data.':'')))return
+localStorage.setItem(key+'-before',JSON.stringify(state()))
+remember();loadState(s);stamp=Date.now();backup=verified=0;queue();draw();persist();$('files').close()
+}catch{$('info').textContent='Invalid backup or recovery storage unavailable. Import blocked.'}}
+$('restore').onchange=async e=>{let file=e.target.files[0];e.target.value='';if(file)restore(await file.text())}
+$('recover').onclick=()=>{try{restore(localStorage.getItem(key+'-before')||'')}catch{$('info').textContent='Storage unavailable'}}
+$('csv').onclick=()=>{
+let groups=Array.from($('groups').selectedOptions,o=>+o.value),l=$('lo').value,h=$('hi').value
+if(l&&h&&l>h)return $('info').textContent='Check dates'
+let out=[['ID','Workstream','Task','Criteria','Start','Finish','Estimate hours','Actual hours','Completed','Completed on','Dated hours','Parent task ID','Focus dates']]
+rows.forEach((r,j)=>{if(groups.length&&!groups.includes(j))return;for(let t of r[7]){
+let a=t[0]==null?'':iso(r[1]+t[0]),b=a?iso(r[1]+t[1]):'',v=t[6]
+if($('finished').checked&&!t[5]||(l||h)&&(!a||l&&b<l||h&&a>h))continue
+out.push([v.id,r[0],t[3],t[4],a,b,v.unestimated?"":t[2],v.logs.length?v.logs.reduce((s,x)=>s+x[1],0):'',t[5],v.done||'',JSON.stringify(v.logs),v.parentId||'',(v.focusDays||[]).join(' ')])
+}})
+send('\ufeff'+out.map(row=>row.map(x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n'),'PhD_tasks.csv')}
+
+function vector(){let s=svg.cloneNode(true);s.setAttribute('width',1600);s.setAttribute('height',900);return new Blob([new XMLSerializer().serializeToString(s)],{type:'image/svg+xml'})}
+$('svgfile').onclick=()=>dl(vector(),'.svg');$('png').onclick=()=>{let img=new Image();img.onload=()=>{let cv=document.createElement('canvas');cv.width=3200;cv.height=1800;cv.getContext('2d').drawImage(img,0,0,3200,1800);cv.toBlob(b=>dl(b,'.png'));URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(vector())};$('selectedDay').value=today()<iso(-14)?iso(-14):today();init();draw()
+</script>
+
+</body></html>
